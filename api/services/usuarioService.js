@@ -16,14 +16,14 @@ class UsuarioService {
 
         try {
             const senhaHash = await hash(dto.senha, 8)
-    
+
             const novoUsuario = await database.usuarios.create({
                 id: uuid.v4(),
                 nome: dto.nome,
                 email: dto.email,
                 senha: senhaHash
             })
-    
+
             return novoUsuario
 
         } catch (error) {
@@ -32,13 +32,50 @@ class UsuarioService {
     }
 
     async buscarTodosUsuarios() {
-        const usuarios = await database.usuarios.findAll()
+        const usuarios = await database.usuarios.findAll({
+            include: [
+                {
+                    model: database.roles,
+                    as: 'usuario_roles',
+                    attributes: ['id', 'nome', 'descricao'],
+                    through: {
+                        attributes: [],
+                    }
+                },
+                {
+                    model: database.permissoes,
+                    as: 'usuario_permissoes',
+                    attributes: ['id', 'nome', 'descricao'],
+                    through: {
+                        attributes: [],
+                    }
+                }
+            ]
+        })
 
         return usuarios
     }
 
     async buscarUsuarioPorId(id) {
         const usuario = await database.usuarios.findOne({
+            include: [
+                {
+                    model: database.roles,
+                    as: 'usuario_roles',
+                    attributes: ['id', 'nome', 'descricao'],
+                    through: {
+                        attributes: [],
+                    }
+                },
+                {
+                    model: database.permissoes,
+                    as: 'usuario_permissoes',
+                    attributes: ['id', 'nome', 'descricao'],
+                    through: {
+                        attributes: [],
+                    }
+                }
+            ],
             where: {
                 id: id
             }
@@ -68,7 +105,7 @@ class UsuarioService {
         await this.buscarUsuarioPorId(id)
 
         try {
-            await database.usuarios.destroy({ 
+            await database.usuarios.destroy({
                 where: {
                     id: id
                 }
